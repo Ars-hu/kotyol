@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
@@ -21,7 +21,7 @@
       --m3-tertiary: #f2b8b5;
       --m3-outline: rgba(255, 255, 255, 0.09);
     }
-    body, button, input, select, textarea { font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    *, body, button, input, select, textarea { font-family: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif; }
     body { background: var(--m3-bg); }
     h1, h2, .font-display { letter-spacing: -0.025em; }
     .m3-card {
@@ -213,6 +213,7 @@
     };
 
     let chart;
+    Chart.defaults.font.family = "'Onest', -apple-system, BlinkMacSystemFont, sans-serif";
     let currentChartUrl = '/api/telemetry?hours=24';
 
     async function refreshStatus() {
@@ -325,7 +326,7 @@
           plugins: {
             legend: {
               display: true,
-              labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: 'Inter' } }
+              labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: 'Onest' } }
             },
             tooltip: {
               backgroundColor: 'rgba(27, 29, 36, 0.95)',
