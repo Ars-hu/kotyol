@@ -103,16 +103,38 @@
     <div class="m3-card p-5">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <h2 class="font-display font-semibold text-lg">График температуры</h2>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-xs relative">
           <div class="inline-flex items-center bg-[#262932] rounded-full p-1 border border-white/10">
             <button onclick="shiftDay(-1)" title="Предыдущий день" class="m3-pill w-7 h-7 flex items-center justify-center hover:bg-white/10 text-slate-300 text-base leading-none">‹</button>
-            <input id="chart-date" type="date" onchange="loadTelemetryByDate(this.value)" style="color-scheme: dark;" class="bg-transparent px-2 py-1 text-xs font-medium text-slate-200 outline-none cursor-pointer">
+            <button id="date-trigger" type="button" onclick="toggleCalendar()" class="m3-pill flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-200 hover:bg-white/10">
+              <svg class="w-3.5 h-3.5 text-[#a8c7fa]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span id="date-label">Выбрать дату</span>
+            </button>
             <button onclick="shiftDay(1)" title="Следующий день" class="m3-pill w-7 h-7 flex items-center justify-center hover:bg-white/10 text-slate-300 text-base leading-none">›</button>
           </div>
           <div class="inline-flex items-center bg-[#262932] rounded-full p-1 border border-white/10">
-            <button onclick="loadTelemetry(6)" class="m3-pill px-3 py-1 hover:bg-[#a8c7fa]/20 hover:text-[#a8c7fa] text-slate-300 font-medium">6ч</button>
-            <button onclick="loadTelemetry(24)" class="m3-pill px-3 py-1 hover:bg-[#a8c7fa]/20 hover:text-[#a8c7fa] text-slate-300 font-medium">24ч</button>
-            <button onclick="loadTelemetry(72)" class="m3-pill px-3 py-1 hover:bg-[#a8c7fa]/20 hover:text-[#a8c7fa] text-slate-300 font-medium">3д</button>
+            <button id="btn-hrs-6" onclick="loadTelemetry(6)" class="m3-pill px-3 py-1 text-slate-300 hover:text-white font-medium">6ч</button>
+            <button id="btn-hrs-24" onclick="loadTelemetry(24)" class="m3-pill px-3 py-1 bg-[#a8c7fa]/20 text-[#a8c7fa] font-medium">24ч</button>
+            <button id="btn-hrs-72" onclick="loadTelemetry(72)" class="m3-pill px-3 py-1 text-slate-300 hover:text-white font-medium">3д</button>
+          </div>
+
+          <!-- Custom M3 Expressive Calendar Popover -->
+          <div id="m3-calendar" class="hidden absolute right-0 top-11 z-30 w-72 bg-[#1b1d24] border border-white/10 rounded-[24px] p-4 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+              <button type="button" onclick="calChangeMonth(-1)" class="m3-pill w-8 h-8 flex items-center justify-center hover:bg-white/10 text-slate-300 text-base">‹</button>
+              <div id="cal-month-title" class="text-sm font-semibold text-slate-100 capitalize"></div>
+              <button type="button" onclick="calChangeMonth(1)" class="m3-pill w-8 h-8 flex items-center justify-center hover:bg-white/10 text-slate-300 text-base">›</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[11px] text-slate-500 mb-1.5">
+              <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span class="text-rose-400/70">Сб</span><span class="text-rose-400/70">Вс</span>
+            </div>
+            <div id="cal-days" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+            <div class="flex justify-between items-center mt-3 pt-2.5 border-t border-white/10">
+              <button type="button" onclick="selectToday()" class="m3-pill px-3 py-1 text-xs font-medium bg-[#a8c7fa]/15 text-[#a8c7fa] hover:bg-[#a8c7fa]/25">Сегодня</button>
+              <button type="button" onclick="closeCalendar()" class="m3-pill px-3 py-1 text-xs text-slate-400 hover:bg-white/5">Закрыть</button>
+            </div>
           </div>
         </div>
       </div>
@@ -349,23 +371,109 @@
       });
     }
 
+    let selectedDateStr = null;
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+
+    function setHourPillActive(hours) {
+      [6, 24, 72].forEach(h => {
+        const b = document.getElementById('btn-hrs-' + h);
+        if (!b) return;
+        b.className = 'm3-pill px-3 py-1 font-medium ' +
+          (h === hours ? 'bg-[#a8c7fa]/20 text-[#a8c7fa]' : 'text-slate-300 hover:text-white');
+      });
+    }
+
     function loadTelemetry(hours = 24) {
+      selectedDateStr = null;
+      document.getElementById('date-label').textContent = 'Выбрать дату';
+      setHourPillActive(hours);
       return renderChart('/api/telemetry?hours=' + hours);
     }
 
     function loadTelemetryByDate(dateStr) {
       if (!dateStr) return;
-      document.getElementById('chart-date').value = dateStr;
+      selectedDateStr = dateStr;
+      setHourPillActive(null);
+      const [y, m, d] = dateStr.split('-').map(Number);
+      calViewYear = y;
+      calViewMonth = m - 1;
+      const dt = new Date(y, m - 1, d);
+      document.getElementById('date-label').textContent = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
+      renderCalendar();
       return renderChart('/api/telemetry?date=' + dateStr);
     }
 
     function shiftDay(delta) {
-      const inp = document.getElementById('chart-date');
-      const cur = inp.value || new Date().toISOString().slice(0, 10);
+      const cur = selectedDateStr || new Date().toISOString().slice(0, 10);
       const [y, m, d] = cur.split('-').map(Number);
       const next = new Date(Date.UTC(y, m - 1, d + delta));
       loadTelemetryByDate(next.toISOString().slice(0, 10));
     }
+
+    function toggleCalendar() {
+      const cal = document.getElementById('m3-calendar');
+      cal.classList.toggle('hidden');
+      if (!cal.classList.contains('hidden')) renderCalendar();
+    }
+
+    function closeCalendar() {
+      document.getElementById('m3-calendar').classList.add('hidden');
+    }
+
+    function calChangeMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderCalendar();
+    }
+
+    function selectToday() {
+      const now = new Date();
+      const y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0'), d = String(now.getDate()).padStart(2, '0');
+      loadTelemetryByDate(`${y}-${m}-${d}`);
+      closeCalendar();
+    }
+
+    function renderCalendar() {
+      const title = new Date(calViewYear, calViewMonth, 1).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-title').textContent = title;
+      const grid = document.getElementById('cal-days');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const offset = (firstDay + 6) % 7;
+      for (let i = 0; i < offset; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dStr = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = day;
+        const isSelected = dStr === selectedDateStr;
+        const isToday = dStr === todayStr;
+        btn.className = 'm3-pill w-8 h-8 mx-auto flex items-center justify-center text-xs font-medium ' +
+          (isSelected ? 'bg-[#a8c7fa] text-[#062e6f] font-semibold' :
+           isToday ? 'border border-[#a8c7fa]/60 text-[#a8c7fa] hover:bg-white/10' :
+           'text-slate-300 hover:bg-white/10');
+        btn.onclick = () => { loadTelemetryByDate(dStr); closeCalendar(); };
+        grid.appendChild(btn);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const cal = document.getElementById('m3-calendar');
+      const trig = document.getElementById('date-trigger');
+      if (cal && !cal.classList.contains('hidden') && !cal.contains(e.target) && !trig.contains(e.target)) {
+        closeCalendar();
+      }
+    });
 
     async function sendControl(payload) {
       if (payload.manual_override) updateModeSelector(payload.manual_override);
