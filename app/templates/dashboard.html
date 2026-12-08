@@ -351,18 +351,22 @@
               labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: 'Onest' } }
             },
             tooltip: {
-              backgroundColor: 'rgba(27, 29, 36, 0.95)',
-              titleColor: '#f8fafc',
-              bodyColor: '#e2e8f0',
-              borderColor: 'rgba(255, 255, 255, 0.12)',
+              backgroundColor: 'rgba(27, 29, 36, 0.96)',
+              titleColor: '#a8c7fa',
+              titleFont: { size: 12, weight: '600', family: 'Onest' },
+              bodyColor: '#f1f5f9',
+              bodyFont: { size: 12, weight: '500', family: 'Onest' },
+              borderColor: 'rgba(255, 255, 255, 0.1)',
               borderWidth: 1,
-              cornerRadius: 16,
-              padding: 12,
-              displayColors: true,
+              cornerRadius: 18,
+              padding: 14,
+              bodySpacing: 6,
+              caretSize: 0,
+              displayColors: false,
               callbacks: {
                 label: (ctx) => {
-                  if (ctx.datasetIndex === 0) return ` Температура: ${ctx.parsed.y.toFixed(1)} °C`;
-                  return ctx.parsed.y ? ' Котёл: Включён' : ' Котёл: Выключен';
+                  if (ctx.datasetIndex === 0) return `Температура: ${ctx.parsed.y.toFixed(1)} °C`;
+                  return ctx.parsed.y ? 'Котёл: Включён' : 'Котёл: Выключен';
                 }
               }
             }
