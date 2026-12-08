@@ -41,7 +41,7 @@
     input[type=number] { -moz-appearance: textfield; }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen antialiased">
+<body class="text-slate-100 min-h-screen antialiased overflow-x-hidden">
   <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-10">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
@@ -144,8 +144,8 @@
     </div>
 
     <!-- Controls (Auth required) -->
-    <div class="grid md:grid-cols-2 gap-6">
-      <div class="m3-card p-6 {% if not user.is_authenticated %}opacity-60{% endif %}">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <div class="m3-card p-4 sm:p-6 min-w-0 {% if not user.is_authenticated %}opacity-60{% endif %}">
         <div class="flex items-center justify-between mb-5">
           <h2 class="font-display font-semibold text-lg">Управление</h2>
           {% if not user.is_authenticated %}
@@ -194,7 +194,7 @@
       </div>
 
       <!-- Audit log -->
-      <div class="m3-card p-6">
+      <div class="m3-card p-4 sm:p-6 min-w-0">
         <div class="flex items-center justify-between mb-4">
           <h2 class="font-display font-semibold text-lg">Последние действия</h2>
           <span class="text-xs text-slate-400">журнал</span>
@@ -341,7 +341,7 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            x: { ticks: { color: '#94a3b8', maxTicksLimit: 12 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: window.innerWidth < 640 ? 6 : 12, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
             y: { ticks: { color: '#94a3b8', callback: v => v + ' °C' }, grid: { color: 'rgba(255,255,255,0.05)' } },
             y1: { display: false, min: 0, max: 1 }
           },
