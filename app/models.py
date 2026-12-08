@@ -53,6 +53,11 @@ class BoilerConfig(db.Model):
     updated_at = db.Column(db.DateTime, default=utcnow, onupdate=utcnow, nullable=False)
     updated_by = db.Column(db.String(64), default="system", nullable=False)
 
+    # Pending action logged only after ESP32 syncs
+    pending_action = db.Column(db.String(128), nullable=True)
+    pending_actor = db.Column(db.String(64), nullable=True)
+    pending_source = db.Column(db.String(16), nullable=True)
+
 
 class Telemetry(db.Model):
     __tablename__ = "telemetry"

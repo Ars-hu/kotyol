@@ -141,7 +141,9 @@ def start_telegram_bot(app) -> None:
             prev_seen = cfg.last_seen
             cfg.manual_override = mode
             cfg.updated_by = f"tg:{actor}"
-            db.session.add(AuditLog(actor=actor, source="telegram", action=f"override={mode}"))
+            cfg.pending_actor = actor
+            cfg.pending_source = "telegram"
+            cfg.pending_action = f"override={mode}"
             db.session.commit()
         bot.reply_to(msg, f"Отправлена команда <code>{mode}</code>, жду подтверждения от ESP32...")
         wait_esp_confirm(msg, prev_seen)
@@ -169,7 +171,9 @@ def start_telegram_bot(app) -> None:
             cfg.temp_min = t_min
             cfg.temp_max = t_max
             cfg.updated_by = f"tg:{actor}"
-            db.session.add(AuditLog(actor=actor, source="telegram", action=f"hysteresis={t_min}..{t_max}"))
+            cfg.pending_actor = actor
+            cfg.pending_source = "telegram"
+            cfg.pending_action = f"hysteresis={t_min}..{t_max}"
             db.session.commit()
         bot.reply_to(msg, f"Гистерезис обновлён: <b>{t_min}–{t_max} °C</b>, жду подтверждения...")
         wait_esp_confirm(msg, prev_seen)
@@ -190,7 +194,9 @@ def start_telegram_bot(app) -> None:
             prev_seen = cfg.last_seen
             cfg.hourly_enabled = enabled
             cfg.updated_by = f"tg:{actor}"
-            db.session.add(AuditLog(actor=actor, source="telegram", action=f"hourly_enabled={enabled}"))
+            cfg.pending_actor = actor
+            cfg.pending_source = "telegram"
+            cfg.pending_action = f"hourly_enabled={enabled}"
             db.session.commit()
         bot.reply_to(msg, f"Почасовой прогрев: <b>{'ВКЛ' if enabled else 'ВЫКЛ'}</b>, жду подтверждения...")
         wait_esp_confirm(msg, prev_seen)

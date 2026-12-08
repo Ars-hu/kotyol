@@ -72,6 +72,20 @@ def esp_sync():
     cfg.hourly_active = hourly_active
     cfg.active_reason = reason
     cfg.last_seen = now
+
+    if cfg.pending_action:
+        db.session.add(
+            AuditLog(
+                timestamp=now,
+                actor=cfg.pending_actor or "system",
+                source=cfg.pending_source or "web",
+                action=cfg.pending_action,
+            )
+        )
+        cfg.pending_action = None
+        cfg.pending_actor = None
+        cfg.pending_source = None
+
     db.session.commit()
 
     return jsonify({
@@ -182,13 +196,9 @@ def update_control():
 
     if changes:
         cfg.updated_by = current_user.username
-        db.session.add(
-            AuditLog(
-                actor=current_user.username,
-                source="web",
-                action=", ".join(changes),
-            )
-        )
+        cfg.pending_actor = current_user.username
+        cfg.pending_source = "web"
+        cfg.pending_action = ", ".join(changes)
         db.session.commit()
 
     return jsonify({"ok": True, "changes": changes})
