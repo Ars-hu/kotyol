@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Вход — Газовый котёл</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #0d1017; }
+    h1 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.02em; }
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen flex items-center justify-center p-4 antialiased">
+  <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+    <h1 class="text-xl font-semibold mb-1">Управление котлом</h1>
+    <p class="text-sm text-slate-400 mb-6">Авторизация для изменения настроек</p>
+    {% if error %}
+      <div class="mb-4 p-3 rounded-lg bg-red-500/15 border border-red-500/40 text-red-300 text-sm">{{ error }}</div>
+    {% endif %}
+    <form method="post" class="space-y-4">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Логин</label>
+        <input name="username" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-500 outline-none">
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Пароль</label>
+        <input type="password" name="password" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-500 outline-none">
+      </div>
+      <button class="w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition">Войти</button>
+    </form>
+    <a href="/" class="block text-center text-xs text-slate-400 hover:text-slate-200 mt-4">← Назад к статистике</a>
+  </div>
+</body>
+</html>

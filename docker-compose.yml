@@ -1,0 +1,14 @@
+services:
+  boiler:
+    build: .
+    container_name: kotyol-server
+    restart: unless-stopped
+    ports:
+      - "80:5000"
+    env_file:
+      - .env
+    volumes:
+      - boiler_data:/app/instance
+
+volumes:
+  boiler_data:
