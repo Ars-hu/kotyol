@@ -132,10 +132,11 @@
         <div class="space-y-5">
           <div>
             <div class="text-xs font-medium text-slate-400 uppercase tracking-wider mb-2.5">Прямая команда (уровень 2)</div>
-            <div class="grid grid-cols-3 gap-2 bg-[#262932]/70 p-1.5 rounded-full border border-white/5">
-              <button {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'auto'})" class="m3-pill py-2 text-sm font-medium bg-[#a8c7fa]/15 text-[#a8c7fa] hover:bg-[#a8c7fa]/25">Авто</button>
-              <button {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'force_on'})" class="m3-pill py-2 text-sm font-medium bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">Вкл</button>
-              <button {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'force_off'})" class="m3-pill py-2 text-sm font-medium bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">Выкл</button>
+            <div class="relative grid grid-cols-3 bg-[#262932]/80 p-1.5 rounded-full border border-white/5">
+              <div id="mode-slider" class="absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] bg-[#a8c7fa]/20 border border-[#a8c7fa]/40 pointer-events-none"></div>
+              <button id="btn-mode-auto" {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'auto'})" class="relative z-10 py-2 text-sm font-medium rounded-full transition-colors duration-200 text-slate-300">Авто</button>
+              <button id="btn-mode-force_on" {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'force_on'})" class="relative z-10 py-2 text-sm font-medium rounded-full transition-colors duration-200 text-slate-300">Вкл</button>
+              <button id="btn-mode-force_off" {% if not user.is_authenticated %}disabled{% endif %} onclick="sendControl({manual_override:'force_off'})" class="relative z-10 py-2 text-sm font-medium rounded-full transition-colors duration-200 text-slate-300">Выкл</button>
             </div>
           </div>
 
@@ -164,7 +165,7 @@
           </label>
 
           <button {% if not user.is_authenticated %}disabled{% endif %} onclick="saveSettings()" class="m3-pill w-full py-3 bg-[#a8c7fa] hover:bg-[#b8d2fb] text-[#062e6f] font-semibold text-sm">Сохранить настройки</button>
-          <div id="ctrl-msg" class="text-xs text-slate-400 text-center"></div>
+          <div id="ctrl-msg" class="text-xs text-rose-300 text-center min-h-[1rem]"></div>
         </div>
       </div>
 
@@ -238,6 +239,28 @@
          d.boiler_on ? 'bg-emerald-500/15 text-emerald-300' : 'bg-white/10 text-slate-300');
 
       document.getElementById('kpi-hyst').textContent = d.temp_min + ' – ' + d.temp_max + ' °C';
+      updateModeSelector(d.manual_override);
+    }
+
+    function updateModeSelector(mode) {
+      const slider = document.getElementById('mode-slider');
+      if (!slider) return;
+      const idx = mode === 'force_on' ? 1 : (mode === 'force_off' ? 2 : 0);
+      slider.style.transform = `translateX(${idx * 100}%)`;
+      const styles = [
+        'bg-[#a8c7fa]/20 border-[#a8c7fa]/40',
+        'bg-emerald-500/20 border-emerald-400/40',
+        'bg-rose-500/20 border-rose-400/40'
+      ];
+      slider.className = 'absolute top-1.5 bottom-1.5 left-1.5 w-[calc((100%-12px)/3)] rounded-full transition-all duration-300 ease-[cubic-bezier(0.2,0,0,1)] border pointer-events-none ' + styles[idx];
+
+      ['auto', 'force_on', 'force_off'].forEach((m, i) => {
+        const btn = document.getElementById('btn-mode-' + m);
+        if (!btn) return;
+        const activeColors = ['text-[#a8c7fa]', 'text-emerald-300', 'text-rose-300'];
+        btn.className = 'relative z-10 py-2 text-sm font-medium rounded-full transition-colors duration-200 ' +
+          (m === mode ? activeColors[i] : 'text-slate-400 hover:text-slate-200');
+      });
     }
 
     async function renderChart(url) {
