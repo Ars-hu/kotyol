@@ -249,25 +249,31 @@
           labels,
           datasets: [
             {
-              label: 'Температура °C',
+              label: 'Температура',
               data: temps,
-              borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.15)',
+              borderColor: '#a8c7fa',
+              backgroundColor: 'rgba(168, 199, 250, 0.14)',
+              borderWidth: 2.5,
               fill: true,
-              tension: 0.25,
+              tension: 0.3,
               pointRadius: 0,
-              yAxisID: 'y'
+              pointHoverRadius: 5,
+              pointHoverBackgroundColor: '#a8c7fa',
+              yAxisID: 'y',
+              order: 1
             },
             {
-              label: 'Котёл ВКЛ',
+              label: 'Нагрев',
               data: states,
-              borderColor: 'rgba(16, 185, 129, 0.6)',
-              backgroundColor: 'rgba(16, 185, 129, 0.18)',
-              borderWidth: 1.5,
+              borderColor: 'transparent',
+              backgroundColor: 'rgba(52, 211, 153, 0.14)',
+              borderWidth: 0,
               stepped: true,
               fill: true,
               pointRadius: 0,
-              yAxisID: 'y1'
+              pointHoverRadius: 0,
+              yAxisID: 'y1',
+              order: 2
             }
           ]
         },
@@ -276,12 +282,31 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            x: { ticks: { color: '#94a3b8', maxTicksLimit: 12 }, grid: { color: '#1e293b' } },
-            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-            y1: { display: false, min: 0, max: 1.15 }
+            x: { ticks: { color: '#94a3b8', maxTicksLimit: 12 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            y: { ticks: { color: '#94a3b8', callback: v => v + ' °C' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y1: { display: false, min: 0, max: 1 }
           },
           plugins: {
-            legend: { display: true, labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } }
+            legend: {
+              display: true,
+              labels: { color: '#cbd5e1', boxWidth: 12, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: 'Inter' } }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(27, 29, 36, 0.95)',
+              titleColor: '#f8fafc',
+              bodyColor: '#e2e8f0',
+              borderColor: 'rgba(255, 255, 255, 0.12)',
+              borderWidth: 1,
+              cornerRadius: 16,
+              padding: 12,
+              displayColors: true,
+              callbacks: {
+                label: (ctx) => {
+                  if (ctx.datasetIndex === 0) return ` Температура: ${ctx.parsed.y.toFixed(1)} °C`;
+                  return ctx.parsed.y ? ' Котёл: Включён' : ' Котёл: Выключен';
+                }
+              }
+            }
           }
         }
       });
