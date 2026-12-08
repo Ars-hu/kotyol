@@ -365,21 +365,15 @@
     }
 
     async function sendControl(payload) {
+      if (payload.manual_override) updateModeSelector(payload.manual_override);
       const r = await fetch('/api/control', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify(payload)
       });
       const d = await r.json();
-      document.getElementById('ctrl-msg').textContent = r.ok ? 'Сохранено: ' + d.changes.join(', ') : (d.error || 'Ошибка');
-      document.querySelectorAll('.log-ts').forEach(el => {
-      const dt = new Date(el.dataset.ts);
-      if (!isNaN(dt)) {
-        el.textContent = dt.toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      }
-    });
-
-    refreshStatus();
+      document.getElementById('ctrl-msg').textContent = r.ok ? '' : (d.error || 'Ошибка сохранения');
+      refreshStatus();
     }
 
     function stepTemp(id, delta) {
