@@ -96,6 +96,7 @@ def esp_sync():
         "overheat_limit": cfg.overheat_limit,
         "hourly_enabled": cfg.hourly_enabled,
         "hourly_minutes": cfg.hourly_minutes,
+        "alerts_enabled": cfg.alerts_enabled,
         "manual_override": cfg.manual_override,
         "server_time": int(now.timestamp()),
     })
@@ -124,6 +125,7 @@ def public_status():
         "overheat_limit": cfg.overheat_limit,
         "hourly_enabled": cfg.hourly_enabled,
         "hourly_minutes": cfg.hourly_minutes,
+        "alerts_enabled": cfg.alerts_enabled,
         "manual_override": cfg.manual_override,
         "last_seen": (cfg.last_seen.replace(tzinfo=timezone.utc) if cfg.last_seen.tzinfo is None else cfg.last_seen).isoformat() if cfg.last_seen else None,
         "updated_by": cfg.updated_by,
@@ -195,6 +197,10 @@ def update_control():
     if "hourly_enabled" in data:
         cfg.hourly_enabled = bool(data["hourly_enabled"])
         changes.append(f"hourly_enabled={cfg.hourly_enabled}")
+
+    if "alerts_enabled" in data:
+        cfg.alerts_enabled = bool(data["alerts_enabled"])
+        changes.append(f"alerts_enabled={cfg.alerts_enabled}")
 
     if changes:
         cfg.updated_by = current_user.username

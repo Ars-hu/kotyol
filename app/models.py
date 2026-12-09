@@ -39,6 +39,7 @@ class BoilerConfig(db.Model):
     # Hourly 5-min forced run
     hourly_enabled = db.Column(db.Boolean, default=True, nullable=False)
     hourly_minutes = db.Column(db.Integer, default=5, nullable=False)
+    alerts_enabled = db.Column(db.Boolean, default=True, nullable=False)
 
     # Direct user override: "auto" | "force_on" | "force_off"
     manual_override = db.Column(db.String(16), default="auto", nullable=False)

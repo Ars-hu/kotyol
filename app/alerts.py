@@ -38,6 +38,8 @@ def send_telegram_alert(app, text: str) -> None:
 
 
 def check_and_send_alerts(app, cfg) -> None:
+    if not cfg.alerts_enabled:
+        return
     temp = cfg.last_temp
     if temp is None:
         return
@@ -82,7 +84,7 @@ def check_and_send_alerts(app, cfg) -> None:
 
 
 def check_offline_alert(app, cfg) -> None:
-    if not cfg.last_seen:
+    if not cfg.alerts_enabled or not cfg.last_seen:
         return
     last_seen = cfg.last_seen
     if last_seen.tzinfo is None:

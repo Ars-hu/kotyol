@@ -23,6 +23,7 @@ def _format_status(cfg) -> str:
     temp = f"{cfg.last_temp:.1f} °C" if cfg.last_temp is not None else "--"
     state = "🔥 ВКЛЮЧЁН" if cfg.boiler_on else "❄️ ВЫКЛЮЧЕН"
     hourly = "ВКЛ" if cfg.hourly_enabled else "ВЫКЛ"
+    alerts = "ВКЛ" if cfg.alerts_enabled else "ВЫКЛ"
     return (
         f"{conn} ({last_seen})\n"
         f"Температура: <b>{temp}</b>\n"
@@ -31,6 +32,7 @@ def _format_status(cfg) -> str:
         f"Режим: <code>{cfg.manual_override}</code>\n"
         f"Гистерезис: <b>{cfg.temp_min}–{cfg.temp_max} °C</b> (перегрев ≥ {cfg.overheat_limit} °C)\n"
         f"Почасовой (5 мин/ч): <b>{hourly}</b>\n"
+        f"Уведомления: <b>{alerts}</b>\n"
         f"Изменил: <code>{cfg.updated_by}</code>"
     )
 
@@ -89,7 +91,8 @@ def start_telegram_bot(app) -> None:
             "/off — принудительно выключить\n"
             "/auto — авто-режим\n"
             "/set 5 8 — задать гистерезис\n"
-            "/hourly on|off — почасовой прогрев (5 мин/ч)",
+            "/hourly on|off — почасовой прогрев (5 мин/ч)\n"
+            "/alerts on|off — уведомления об авариях и порогах",
         )
 
     @bot.message_handler(commands=["login"])
@@ -201,6 +204,25 @@ def start_telegram_bot(app) -> None:
             db.session.commit()
         bot.reply_to(msg, f"Почасовой прогрев: <b>{'ВКЛ' if enabled else 'ВЫКЛ'}</b>, жду подтверждения...")
         wait_esp_confirm(msg, prev_seen)
+
+    @bot.message_handler(commands=["alerts"])
+    def cmd_alerts(msg):
+        with app.app_context():
+            actor = get_auth_user(msg)
+            if not actor:
+                bot.reply_to(msg, "🔒 Сначала авторизуйтесь: <code>/login логин пароль</code>")
+                return
+            parts = msg.text.split()
+            if len(parts) != 2 or parts[1].lower() not in ("on", "off"):
+                bot.reply_to(msg, "Формат: <code>/alerts on</code> или <code>/alerts off</code>")
+                return
+            enabled = parts[1].lower() == "on"
+            cfg = get_or_create_config()
+            cfg.alerts_enabled = enabled
+            cfg.updated_by = f"tg:{actor}"
+            db.session.add(AuditLog(actor=actor, source="telegram", action=f"alerts_enabled={enabled}"))
+            db.session.commit()
+        bot.reply_to(msg, f"Уведомления в Telegram: <b>{'ВКЛ' if enabled else 'ВЫКЛ'}</b>")
 
     def offline_watcher():
         while True:

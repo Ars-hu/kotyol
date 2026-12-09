@@ -44,6 +44,10 @@ def create_app(config_class=Config) -> Flask:
                 parts.append("Почасовой прогрев: ВКЛ")
             elif item == "hourly_enabled=False":
                 parts.append("Почасовой прогрев: ВЫКЛ")
+            elif item == "alerts_enabled=True":
+                parts.append("Уведомления: ВКЛ")
+            elif item == "alerts_enabled=False":
+                parts.append("Уведомления: ВЫКЛ")
             elif item:
                 parts.append(item)
         return ", ".join(parts)

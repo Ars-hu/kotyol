@@ -193,6 +193,11 @@
             <input id="inp-hourly" type="checkbox" {% if cfg.hourly_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
           </label>
 
+          <label class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#262932]/70 border border-white/5 cursor-pointer">
+            <span class="text-sm text-slate-200">Уведомления в Telegram</span>
+            <input id="inp-alerts" type="checkbox" {% if cfg.alerts_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
+          </label>
+
           <button {% if not user.is_authenticated %}disabled{% endif %} onclick="saveSettings()" class="m3-pill w-full py-3 bg-[#a8c7fa] hover:bg-[#b8d2fb] text-[#062e6f] font-semibold text-sm">Сохранить настройки</button>
           <div id="ctrl-msg" class="text-xs text-rose-300 text-center min-h-[1rem]"></div>
         </div>
@@ -510,7 +515,8 @@
       sendControl({
         temp_min: parseFloat(document.getElementById('inp-min').value),
         temp_max: parseFloat(document.getElementById('inp-max').value),
-        hourly_enabled: document.getElementById('inp-hourly').checked
+        hourly_enabled: document.getElementById('inp-hourly').checked,
+        alerts_enabled: document.getElementById('inp-alerts').checked
       });
     }
 
