@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from flask import Blueprint, current_app, jsonify, request
-from flask_login import current_user, login_required
+from flask_login import current_user, login_required, login_user, logout_user
 from .alerts import check_and_send_alerts
-from .models import AuditLog, BoilerConfig, Telemetry, db, utcnow
+from .models import AuditLog, BoilerConfig, Telemetry, User, db, utcnow
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -168,6 +168,25 @@ def public_telemetry():
         }
         for r in rows
     ])
+
+
+@api_bp.route("/auth/login", methods=["POST"])
+def api_login():
+    data = request.get_json(silent=True) or {}
+    username = (data.get("username") or "").strip()
+    password = data.get("password") or ""
+    user = User.query.filter_by(username=username).first()
+    if user and user.check_password(password):
+        login_user(user, remember=True)
+        return jsonify({"ok": True, "username": user.username})
+    return jsonify({"error": "Неверный логин или пароль"}), 401
+
+
+@api_bp.route("/auth/logout", methods=["POST"])
+@login_required
+def api_logout():
+    logout_user()
+    return jsonify({"ok": True})
 
 
 @api_bp.route("/control", methods=["POST"])
