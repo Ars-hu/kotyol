@@ -2,6 +2,7 @@ import threading
 import time
 from datetime import timedelta, timezone
 import telebot
+from .alerts import check_offline_alert
 from .models import AuditLog, TelegramSession, User, db, utcnow
 from .routes_api import get_or_create_config
 
@@ -201,5 +202,16 @@ def start_telegram_bot(app) -> None:
         bot.reply_to(msg, f"Почасовой прогрев: <b>{'ВКЛ' if enabled else 'ВЫКЛ'}</b>, жду подтверждения...")
         wait_esp_confirm(msg, prev_seen)
 
+    def offline_watcher():
+        while True:
+            time.sleep(60)
+            try:
+                with app.app_context():
+                    cfg = get_or_create_config()
+                    check_offline_alert(app, cfg)
+            except Exception:
+                pass
+
+    threading.Thread(target=offline_watcher, daemon=True).start()
     t = threading.Thread(target=bot.infinity_polling, kwargs={"skip_pending": True}, daemon=True)
     t.start()

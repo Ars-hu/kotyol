@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 from functools import wraps
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import current_user, login_required
+from .alerts import check_and_send_alerts
 from .models import AuditLog, BoilerConfig, Telemetry, db, utcnow
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -87,6 +88,7 @@ def esp_sync():
         cfg.pending_source = None
 
     db.session.commit()
+    check_and_send_alerts(current_app, cfg)
 
     return jsonify({
         "temp_min": cfg.temp_min,
@@ -200,5 +202,6 @@ def update_control():
         cfg.pending_source = "web"
         cfg.pending_action = ", ".join(changes)
         db.session.commit()
+    check_and_send_alerts(current_app, cfg)
 
     return jsonify({"ok": True, "changes": changes})
