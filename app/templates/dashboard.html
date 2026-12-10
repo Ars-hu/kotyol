@@ -174,7 +174,7 @@
               <label class="block text-xs text-slate-400 mb-1.5">Мин. °C (вкл)</label>
               <div class="flex items-center bg-[#262932] border border-white/10 rounded-2xl p-1">
                 <button type="button" {% if not user.is_authenticated %}disabled{% endif %} onclick="stepTemp('inp-min', -0.5)" class="m3-pill w-8 h-8 flex items-center justify-center text-slate-300 hover:bg-white/10 text-base">−</button>
-                <input id="inp-min" type="number" step="0.5" value="{{ cfg.temp_min }}" {% if not user.is_authenticated %}disabled{% endif %} class="w-full bg-transparent text-center font-medium text-slate-100 outline-none">
+                <input id="inp-min" type="number" step="0.5" value="{{ cfg.temp_min }}" onchange="saveSettings()" {% if not user.is_authenticated %}disabled{% endif %} class="w-full bg-transparent text-center font-medium text-slate-100 outline-none">
                 <button type="button" {% if not user.is_authenticated %}disabled{% endif %} onclick="stepTemp('inp-min', 0.5)" class="m3-pill w-8 h-8 flex items-center justify-center text-slate-300 hover:bg-white/10 text-base">+</button>
               </div>
             </div>
@@ -182,7 +182,7 @@
               <label class="block text-xs text-slate-400 mb-1.5">Макс. °C (выкл)</label>
               <div class="flex items-center bg-[#262932] border border-white/10 rounded-2xl p-1">
                 <button type="button" {% if not user.is_authenticated %}disabled{% endif %} onclick="stepTemp('inp-max', -0.5)" class="m3-pill w-8 h-8 flex items-center justify-center text-slate-300 hover:bg-white/10 text-base">−</button>
-                <input id="inp-max" type="number" step="0.5" value="{{ cfg.temp_max }}" {% if not user.is_authenticated %}disabled{% endif %} class="w-full bg-transparent text-center font-medium text-slate-100 outline-none">
+                <input id="inp-max" type="number" step="0.5" value="{{ cfg.temp_max }}" onchange="saveSettings()" {% if not user.is_authenticated %}disabled{% endif %} class="w-full bg-transparent text-center font-medium text-slate-100 outline-none">
                 <button type="button" {% if not user.is_authenticated %}disabled{% endif %} onclick="stepTemp('inp-max', 0.5)" class="m3-pill w-8 h-8 flex items-center justify-center text-slate-300 hover:bg-white/10 text-base">+</button>
               </div>
             </div>
@@ -190,15 +190,14 @@
 
           <label class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#262932]/70 border border-white/5 cursor-pointer">
             <span class="text-sm text-slate-200">Почасовой прогрев (5 мин/час)</span>
-            <input id="inp-hourly" type="checkbox" {% if cfg.hourly_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
+            <input id="inp-hourly" type="checkbox" onchange="saveSettings()" {% if cfg.hourly_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
           </label>
 
           <label class="flex items-center justify-between px-4 py-3 rounded-2xl bg-[#262932]/70 border border-white/5 cursor-pointer">
             <span class="text-sm text-slate-200">Уведомления в Telegram</span>
-            <input id="inp-alerts" type="checkbox" {% if cfg.alerts_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
+            <input id="inp-alerts" type="checkbox" onchange="saveSettings()" {% if cfg.alerts_enabled %}checked{% endif %} {% if not user.is_authenticated %}disabled{% endif %} class="w-4 h-4 accent-[#a8c7fa] rounded">
           </label>
 
-          <button {% if not user.is_authenticated %}disabled{% endif %} onclick="saveSettings()" class="m3-pill w-full py-3 bg-[#a8c7fa] hover:bg-[#b8d2fb] text-[#062e6f] font-semibold text-sm">Сохранить настройки</button>
           <div id="ctrl-msg" class="text-xs text-rose-300 text-center min-h-[1rem]"></div>
         </div>
       </div>
@@ -509,6 +508,7 @@
       const inp = document.getElementById(id);
       const val = parseFloat(inp.value) || 0;
       inp.value = Math.round((val + delta) * 10) / 10;
+      saveSettings();
     }
 
     function saveSettings() {
