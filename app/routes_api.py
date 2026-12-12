@@ -147,7 +147,6 @@ def public_telemetry():
         rows = (
             Telemetry.query.filter(Telemetry.timestamp >= since, Telemetry.timestamp < until)
             .order_by(Telemetry.timestamp.asc())
-            .limit(5000)
             .all()
         )
     else:
@@ -156,9 +155,15 @@ def public_telemetry():
         rows = (
             Telemetry.query.filter(Telemetry.timestamp >= since)
             .order_by(Telemetry.timestamp.asc())
-            .limit(2000)
             .all()
         )
+
+    max_points = 500
+    if len(rows) > max_points:
+        step = len(rows) / max_points
+        sampled = [rows[int(i * step)] for i in range(max_points - 1)]
+        sampled.append(rows[-1])
+        rows = sampled
     return jsonify([
         {
             "t": (r.timestamp.replace(tzinfo=timezone.utc) if r.timestamp.tzinfo is None else r.timestamp).isoformat(),
