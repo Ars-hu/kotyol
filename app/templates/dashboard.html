@@ -355,7 +355,7 @@
           interaction: { mode: 'index', intersect: false },
           scales: {
             x: { ticks: { color: '#94a3b8', maxTicksLimit: window.innerWidth < 640 ? 6 : 12, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
-            y: { ticks: { color: '#94a3b8', callback: v => v + ' °C' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+            y: { ticks: { color: '#94a3b8', callback: v => Number(v).toFixed(1) + ' °C' }, grid: { color: 'rgba(255,255,255,0.05)' } },
             y1: { display: false, min: 0, max: 1 }
           },
           plugins: {
