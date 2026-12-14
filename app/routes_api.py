@@ -158,12 +158,25 @@ def public_telemetry():
             .all()
         )
 
-    max_points = 500
+    max_points = 300
     if len(rows) > max_points:
         step = len(rows) / max_points
-        sampled = [rows[int(i * step)] for i in range(max_points - 1)]
-        sampled.append(rows[-1])
-        rows = sampled
+        result = []
+        for i in range(max_points):
+            start = int(i * step)
+            end = max(start + 1, int((i + 1) * step))
+            bucket = rows[start:end]
+            last_r = bucket[-1]
+            avg_temp = sum(r.temperature for r in bucket) / len(bucket)
+            any_on = any(r.boiler_on for r in bucket)
+            result.append({
+                "t": (last_r.timestamp.replace(tzinfo=timezone.utc) if last_r.timestamp.tzinfo is None else last_r.timestamp).isoformat(),
+                "temp": round(avg_temp, 2),
+                "on": any_on,
+                "reason": last_r.reason,
+            })
+        return jsonify(result)
+
     return jsonify([
         {
             "t": (r.timestamp.replace(tzinfo=timezone.utc) if r.timestamp.tzinfo is None else r.timestamp).isoformat(),
