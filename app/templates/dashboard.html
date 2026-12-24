@@ -308,10 +308,16 @@
       const labels = rows.map(x => new Date(x.t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
       const temps = rows.map(x => x.temp);
       const states = rows.map(x => x.on ? 1 : 0);
+      const gaps = rows.map((_, i) => {
+        const prevGap = i > 0 && (new Date(rows[i].t) - new Date(rows[i - 1].t)) > 120000;
+        const nextGap = i < rows.length - 1 && (new Date(rows[i + 1].t) - new Date(rows[i].t)) > 120000;
+        return (prevGap || nextGap) ? 1 : 0;
+      });
       if (chart) {
         chart.data.labels = labels;
         chart.data.datasets[0].data = temps;
         chart.data.datasets[1].data = states;
+        chart.data.datasets[2].data = gaps;
         chart.update('none');
         return;
       }
@@ -347,6 +353,19 @@
               pointHoverRadius: 0,
               yAxisID: 'y1',
               order: 2
+            },
+            {
+              label: 'Нет связи',
+              data: gaps,
+              borderColor: 'transparent',
+              backgroundColor: 'rgba(251, 113, 133, 0.22)',
+              borderWidth: 0,
+              stepped: true,
+              fill: true,
+              pointRadius: 0,
+              pointHoverRadius: 0,
+              yAxisID: 'y1',
+              order: 3
             }
           ]
         },
@@ -380,6 +399,7 @@
               callbacks: {
                 label: (ctx) => {
                   if (ctx.datasetIndex === 0) return `Температура: ${ctx.parsed.y.toFixed(1)} °C`;
+                  if (ctx.datasetIndex === 2) return ctx.parsed.y ? 'Нет связи с ESP32' : null;
                   return ctx.parsed.y ? 'Котёл: Включён' : 'Котёл: Выключен';
                 }
               }
