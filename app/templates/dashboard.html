@@ -311,10 +311,14 @@
       const showDate = spanHours > 26;
       const labels = rows.map(x => {
         const dt = new Date(x.t);
-        return showDate
-          ? dt.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-          : dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        const time = dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        if (!showDate) return time;
+        const date = dt.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
+        return [date, time];
       });
+      const xMaxTicks = showDate
+        ? (window.innerWidth < 640 ? 4 : 8)
+        : (window.innerWidth < 640 ? 5 : 10);
       const temps = rows.map(x => (x.offline || x.temp === null) ? null : x.temp);
       const states = rows.map(x => (!x.offline && x.on) ? 1 : 0);
       const gaps = rows.map(x => x.offline ? 1 : 0);
@@ -326,6 +330,7 @@
         chart.data.datasets[0].data = temps;
         chart.data.datasets[1].data = states;
         chart.data.datasets[2].data = gaps;
+        chart.options.scales.x.ticks.maxTicksLimit = xMaxTicks;
         chart.update('none');
         return;
       }
@@ -391,7 +396,18 @@
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            x: { ticks: { color: '#94a3b8', maxTicksLimit: window.innerWidth < 640 ? 6 : 12, maxRotation: 0 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+            x: {
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10, family: 'Onest' },
+                autoSkip: true,
+                autoSkipPadding: 20,
+                maxTicksLimit: xMaxTicks,
+                maxRotation: 0,
+                padding: 6
+              },
+              grid: { color: 'rgba(255,255,255,0.04)' }
+            },
             y: { ticks: { color: '#94a3b8', callback: v => Number(v).toFixed(1) + ' °C' }, grid: { color: 'rgba(255,255,255,0.05)' } },
             y1: { display: false, min: 0, max: 1 }
           },
