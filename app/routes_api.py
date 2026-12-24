@@ -137,13 +137,23 @@ def public_status():
 def public_telemetry():
     """Public read-only telemetry history for charts (by ?date=YYYY-MM-DD or ?hours=N)."""
     date_str = request.args.get("date")
+    uniform = request.args.get("uniform") == "1"
+    now_utc = utcnow()
+    if now_utc.tzinfo is not None:
+        now_naive = now_utc.replace(tzinfo=None)
+    else:
+        now_naive = now_utc
+
     if date_str:
         try:
-            day = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+            day = datetime.strptime(date_str, "%Y-%m-%d")
         except ValueError:
             return jsonify({"error": "invalid date format, use YYYY-MM-DD"}), 400
         since = day
         until = day + timedelta(days=1)
+        if day > now_naive:
+            return jsonify([])
+        window_end = min(until, now_naive)
         rows = (
             Telemetry.query.filter(Telemetry.timestamp >= since, Telemetry.timestamp < until)
             .order_by(Telemetry.timestamp.asc())
@@ -151,12 +161,61 @@ def public_telemetry():
         )
     else:
         hours = min(max(int(request.args.get("hours", 24)), 1), 168)
-        since = utcnow() - timedelta(hours=hours)
+        window_end = now_naive
+        since = window_end - timedelta(hours=hours)
         rows = (
             Telemetry.query.filter(Telemetry.timestamp >= since)
             .order_by(Telemetry.timestamp.asc())
             .all()
         )
+
+    if uniform:
+        # Fixed uniform time buckets so the X-axis is linear and offline gaps keep their exact duration
+        if date_str:
+            total_sec = max((window_end - since).total_seconds(), 60.0)
+            num_buckets = min(288, max(24, int(total_sec // 300)))
+        else:
+            hours = min(max(int(request.args.get("hours", 24)), 1), 168)
+            if hours <= 6:
+                num_buckets = 240  # 1.5 min per bucket
+            elif hours <= 24:
+                num_buckets = 288  # 5 min per bucket
+            else:
+                num_buckets = 288  # 15 min per bucket for 3d
+
+        total_sec = max((window_end - since).total_seconds(), 1.0)
+        bucket_sec = total_sec / num_buckets
+        buckets = [[] for _ in range(num_buckets)]
+
+        for r in rows:
+            ts = r.timestamp.replace(tzinfo=None) if r.timestamp.tzinfo is not None else r.timestamp
+            idx = int((ts - since).total_seconds() / bucket_sec)
+            if 0 <= idx < num_buckets:
+                buckets[idx].append(r)
+
+        result = []
+        for i, bucket in enumerate(buckets):
+            b_ts = (since + timedelta(seconds=(i + 0.5) * bucket_sec)).replace(tzinfo=timezone.utc)
+            if not bucket:
+                result.append({
+                    "t": b_ts.isoformat(),
+                    "temp": None,
+                    "on": False,
+                    "offline": True,
+                    "reason": "offline",
+                })
+            else:
+                avg_temp = sum(r.temperature for r in bucket) / len(bucket)
+                on_ratio = sum(1 for r in bucket if r.boiler_on) / len(bucket)
+                last_r = bucket[-1]
+                result.append({
+                    "t": b_ts.isoformat(),
+                    "temp": round(avg_temp, 2),
+                    "on": on_ratio >= 0.3,
+                    "offline": False,
+                    "reason": last_r.reason,
+                })
+        return jsonify(result)
 
     max_points = 300
     if len(rows) > max_points:
@@ -168,7 +227,7 @@ def public_telemetry():
             bucket = rows[start:end]
             last_r = bucket[-1]
             avg_temp = sum(r.temperature for r in bucket) / len(bucket)
-            any_on = any(r.boiler_on for r in bucket)
+            any_on = (sum(1 for r in bucket if r.boiler_on) / len(bucket)) >= 0.3
             result.append({
                 "t": (last_r.timestamp.replace(tzinfo=timezone.utc) if last_r.timestamp.tzinfo is None else last_r.timestamp).isoformat(),
                 "temp": round(avg_temp, 2),

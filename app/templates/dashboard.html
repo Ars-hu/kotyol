@@ -245,7 +245,7 @@
 
     let chart;
     Chart.defaults.font.family = "'Onest', -apple-system, BlinkMacSystemFont, sans-serif";
-    let currentChartUrl = '/api/telemetry?hours=24';
+    let currentChartUrl = '/api/telemetry?hours=24&uniform=1';
 
     async function refreshStatus() {
       const r = await fetch('/api/status');
@@ -305,15 +305,23 @@
       currentChartUrl = url;
       const r = await fetch(url);
       const rows = await r.json();
-      const labels = rows.map(x => new Date(x.t).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}));
-      const temps = rows.map(x => x.temp);
-      const states = rows.map(x => x.on ? 1 : 0);
-      const gaps = rows.map((_, i) => {
-        const prevGap = i > 0 && (new Date(rows[i].t) - new Date(rows[i - 1].t)) > 120000;
-        const nextGap = i < rows.length - 1 && (new Date(rows[i + 1].t) - new Date(rows[i].t)) > 120000;
-        return (prevGap || nextGap) ? 1 : 0;
+      const spanHours = rows.length > 1
+        ? (new Date(rows[rows.length - 1].t) - new Date(rows[0].t)) / 3600000
+        : 0;
+      const showDate = spanHours > 26;
+      const labels = rows.map(x => {
+        const dt = new Date(x.t);
+        return showDate
+          ? dt.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+          : dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       });
+      const temps = rows.map(x => (x.offline || x.temp === null) ? null : x.temp);
+      const states = rows.map(x => (!x.offline && x.on) ? 1 : 0);
+      const gaps = rows.map(x => x.offline ? 1 : 0);
+      const fullTimes = rows.map(x => new Date(x.t).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
       if (chart) {
+        chart._rows = rows;
+        chart._fullTimes = fullTimes;
         chart.data.labels = labels;
         chart.data.datasets[0].data = temps;
         chart.data.datasets[1].data = states;
@@ -333,11 +341,20 @@
               backgroundColor: 'rgba(168, 199, 250, 0.14)',
               borderWidth: 2.5,
               fill: true,
-              tension: 0.4,
+              spanGaps: false,
+              tension: 0.35,
               cubicInterpolationMode: 'monotone',
-              pointRadius: 0,
+              pointRadius: (ctx) => {
+                const i = ctx.dataIndex;
+                const d = ctx.dataset.data;
+                if (d[i] === null) return 0;
+                const leftNull = i === 0 || d[i - 1] === null;
+                const rightNull = i === d.length - 1 || d[i + 1] === null;
+                return (leftNull && rightNull) ? 2.5 : 0;
+              },
               pointHoverRadius: 5,
               pointHoverBackgroundColor: '#a8c7fa',
+              pointBackgroundColor: '#a8c7fa',
               yAxisID: 'y',
               order: 1
             },
@@ -345,9 +362,9 @@
               label: 'Нагрев',
               data: states,
               borderColor: 'transparent',
-              backgroundColor: 'rgba(52, 211, 153, 0.14)',
+              backgroundColor: 'rgba(52, 211, 153, 0.22)',
               borderWidth: 0,
-              stepped: true,
+              stepped: 'middle',
               fill: true,
               pointRadius: 0,
               pointHoverRadius: 0,
@@ -358,9 +375,9 @@
               label: 'Нет связи',
               data: gaps,
               borderColor: 'transparent',
-              backgroundColor: 'rgba(251, 113, 133, 0.22)',
+              backgroundColor: 'rgba(251, 113, 133, 0.30)',
               borderWidth: 0,
-              stepped: true,
+              stepped: 'middle',
               fill: true,
               pointRadius: 0,
               pointHoverRadius: 0,
@@ -396,17 +413,37 @@
               bodySpacing: 6,
               caretSize: 0,
               displayColors: false,
+              filter: (item) => {
+                const row = chart._rows?.[item.dataIndex];
+                if (row && row.offline) return item.datasetIndex === 2;
+                return item.datasetIndex === 0 || item.datasetIndex === 1;
+              },
               callbacks: {
+                title: (items) => {
+                  if (!items.length) return '';
+                  const ft = chart._fullTimes?.[items[0].dataIndex];
+                  return ft || items[0].label;
+                },
                 label: (ctx) => {
-                  if (ctx.datasetIndex === 0) return `Температура: ${ctx.parsed.y.toFixed(1)} °C`;
-                  if (ctx.datasetIndex === 2) return ctx.parsed.y ? 'Нет связи с ESP32' : null;
-                  return ctx.parsed.y ? 'Котёл: Включён' : 'Котёл: Выключен';
+                  const row = chart._rows?.[ctx.dataIndex];
+                  if (row && row.offline) {
+                    return ctx.datasetIndex === 2 ? 'Нет связи с ESP32' : null;
+                  }
+                  if (ctx.datasetIndex === 0) {
+                    return ctx.parsed.y !== null ? `Температура: ${ctx.parsed.y.toFixed(1)} °C` : null;
+                  }
+                  if (ctx.datasetIndex === 1) {
+                    return ctx.parsed.y ? 'Котёл: Включён' : 'Котёл: Выключен';
+                  }
+                  return null;
                 }
               }
             }
           }
         }
       });
+      chart._rows = rows;
+      chart._fullTimes = fullTimes;
     }
 
     let selectedDateStr = null;
@@ -426,7 +463,7 @@
       selectedDateStr = null;
       document.getElementById('date-label').textContent = 'Выбрать дату';
       setHourPillActive(hours);
-      return renderChart('/api/telemetry?hours=' + hours);
+      return renderChart('/api/telemetry?hours=' + hours + '&uniform=1');
     }
 
     function loadTelemetryByDate(dateStr) {
@@ -439,7 +476,7 @@
       const dt = new Date(y, m - 1, d);
       document.getElementById('date-label').textContent = dt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
       renderCalendar();
-      return renderChart('/api/telemetry?date=' + dateStr);
+      return renderChart('/api/telemetry?date=' + dateStr + '&uniform=1');
     }
 
     function shiftDay(delta) {
