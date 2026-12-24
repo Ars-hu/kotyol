@@ -5,6 +5,7 @@ class Config:
     SECRET_KEY = os.environ.get("SECRET_KEY", "change-me-in-production-boiler-secret")
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///boiler.db")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    SQLALCHEMY_ENGINE_OPTIONS = {"connect_args": {"timeout": 15}}
     PERMANENT_SESSION_LIFETIME = timedelta(days=7)
 
     # ESP32 API shared token (set in env on VPS & ESP32)
