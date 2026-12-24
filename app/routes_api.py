@@ -135,7 +135,9 @@ def public_status():
 
 @api_bp.route("/telemetry", methods=["GET"])
 def public_telemetry():
-    """Public read-only telemetry history for charts (by ?date=YYYY-MM-DD or ?hours=N)."""
+    """Public read-only telemetry history for charts (by ?start=&end=, ?date=YYYY-MM-DD, or ?hours=N)."""
+    start_str = request.args.get("start")
+    end_str = request.args.get("end")
     date_str = request.args.get("date")
     uniform = request.args.get("uniform") == "1"
     now_utc = utcnow()
@@ -144,7 +146,29 @@ def public_telemetry():
     else:
         now_naive = now_utc
 
-    if date_str:
+    is_range = False
+    if start_str and end_str:
+        try:
+            s_dt = datetime.fromisoformat(start_str.replace("Z", "+00:00"))
+            e_dt = datetime.fromisoformat(end_str.replace("Z", "+00:00"))
+            since = s_dt.astimezone(timezone.utc).replace(tzinfo=None) if s_dt.tzinfo else s_dt
+            window_end = e_dt.astimezone(timezone.utc).replace(tzinfo=None) if e_dt.tzinfo else e_dt
+        except ValueError:
+            return jsonify({"error": "invalid start/end ISO timestamp"}), 400
+        if window_end <= since:
+            return jsonify({"error": "end must be after start"}), 400
+        if (window_end - since) > timedelta(hours=168):
+            since = window_end - timedelta(hours=168)
+        window_end = min(window_end, now_naive)
+        if window_end <= since:
+            return jsonify([])
+        is_range = True
+        rows = (
+            Telemetry.query.filter(Telemetry.timestamp >= since, Telemetry.timestamp <= window_end)
+            .order_by(Telemetry.timestamp.asc())
+            .all()
+        )
+    elif date_str:
         try:
             day = datetime.strptime(date_str, "%Y-%m-%d")
         except ValueError:
@@ -171,8 +195,11 @@ def public_telemetry():
 
     if uniform:
         # Fixed uniform time buckets so the X-axis is linear and offline gaps keep their exact duration
-        if date_str:
-            total_sec = max((window_end - since).total_seconds(), 60.0)
+        total_sec = max((window_end - since).total_seconds(), 1.0)
+        if is_range:
+            # Increase resolution smoothly when zoomed in (down to 5s ESP32 native rate)
+            num_buckets = min(300, max(24, int(total_sec // 5)))
+        elif date_str:
             num_buckets = min(288, max(24, int(total_sec // 300)))
         else:
             hours = min(max(int(request.args.get("hours", 24)), 1), 168)
@@ -183,7 +210,6 @@ def public_telemetry():
             else:
                 num_buckets = 288  # 15 min per bucket for 3d
 
-        total_sec = max((window_end - since).total_seconds(), 1.0)
         bucket_sec = total_sec / num_buckets
         buckets = [[] for _ in range(num_buckets)]
 
