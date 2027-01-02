@@ -29,7 +29,17 @@ data class BoilerStatus(
     val alertsEnabled: Boolean,
     val manualOverride: String,
     val lastSeen: String?,
-    val authenticated: Boolean
+    val authenticated: Boolean,
+    val earliestSeen: String? = null
+)
+
+data class AuditLogItem(
+    val id: Int,
+    val timestampIso: String,
+    val actor: String,
+    val source: String,
+    val action: String,
+    val label: String
 )
 
 data class TelemetryPoint(
@@ -73,8 +83,10 @@ object AppPrefs {
     private const val KEY_URL = "server_url"
     private const val KEY_COOKIE = "session_cookie"
     private const val KEY_UI_SCALE = "ui_scale"
+    private const val KEY_THEME_ID = "theme_id"
     const val DEFAULT_URL = "http://64.188.66.71"
     const val DEFAULT_UI_SCALE = 1.0f
+    const val DEFAULT_THEME_ID = "obsidian"
 
     fun getServerUrl(ctx: Context): String =
         ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -101,6 +113,15 @@ object AppPrefs {
     fun setUiScale(ctx: Context, scale: Float) {
         ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
             .edit().putFloat(KEY_UI_SCALE, scale.coerceIn(0.75f, 1.30f)).apply()
+    }
+
+    fun getThemeId(ctx: Context): String =
+        ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_THEME_ID, DEFAULT_THEME_ID) ?: DEFAULT_THEME_ID
+
+    fun setThemeId(ctx: Context, themeId: String) {
+        ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit().putString(KEY_THEME_ID, themeId).apply()
     }
 }
 
@@ -153,8 +174,27 @@ class BoilerApi(private val ctx: Context) {
                 alertsEnabled = j.optBoolean("alerts_enabled", true),
                 manualOverride = j.optString("manual_override", "auto"),
                 lastSeen = if (j.isNull("last_seen")) null else j.optString("last_seen"),
-                authenticated = j.optBoolean("authenticated", false)
+                authenticated = j.optBoolean("authenticated", false),
+                earliestSeen = if (j.isNull("earliest_seen")) null else j.optString("earliest_seen")
             )
+        }
+    }
+
+    suspend fun fetchLogs(limit: Int = 100): List<AuditLogItem> = withContext(Dispatchers.IO) {
+        val req = Request.Builder().url("${baseUrl()}/api/logs?limit=$limit").get().build()
+        client.newCall(req).execute().use { resp ->
+            val arr = JSONArray(resp.body?.string() ?: "[]")
+            List(arr.length()) { i ->
+                val o = arr.getJSONObject(i)
+                AuditLogItem(
+                    id = o.optInt("id", i),
+                    timestampIso = o.optString("t", ""),
+                    actor = o.optString("actor", "system"),
+                    source = o.optString("source", "web"),
+                    action = o.optString("action", ""),
+                    label = o.optString("label", o.optString("action", ""))
+                )
+            }
         }
     }
 

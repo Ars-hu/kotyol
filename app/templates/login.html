@@ -8,10 +8,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/themes.css?v=4">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('boiler_theme') || 'obsidian';
+      var resolved = saved === 'system'
+        ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'obsidian' : 'light')
+        : saved;
+      document.documentElement.dataset.theme = resolved;
+    })();
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     *, body, button, input { font-family: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif; }
-    body { background: #050608; }
+    body { background: var(--t-bg); }
     .m3-card {
       background: #0a0c0f;
       border: 1px solid rgba(255, 255, 255, 0.11);
@@ -56,6 +66,39 @@
     <a href="/" class="m3-pill block text-center text-xs text-slate-400 hover:text-slate-200 hover:bg-white/5 py-2.5 mt-4 transition">
       ← Назад к статистике
     </a>
+    <div id="login-themes" class="flex flex-wrap justify-center gap-1.5 mt-5 pt-4 border-t border-white/[0.08]"></div>
   </div>
+  <script>
+    (function () {
+      const LIST = [
+        { id: 'system', label: 'Авто', bg: '#0a0c0f', acc: '#2563eb' },
+        { id: 'obsidian', label: 'Обсидиан', bg: '#050608', acc: '#a8c7fa' },
+        { id: 'light', label: 'Светлая', bg: '#f4f6f9', acc: '#2563eb' },
+        { id: 'latte', label: 'Латте', bg: '#f4efe6', acc: '#b45309' },
+        { id: 'nord', label: 'Норд', bg: '#1e242e', acc: '#88c0d0' },
+        { id: 'espresso', label: 'Кофе', bg: '#110e0c', acc: '#f4a261' },
+        { id: 'forest', label: 'Хвоя', bg: '#070d0b', acc: '#6ee7b7' }
+      ];
+      function res(id) {
+        return id === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'obsidian' : 'light') : id;
+      }
+      function draw() {
+        const box = document.getElementById('login-themes');
+        const saved = localStorage.getItem('boiler_theme') || 'obsidian';
+        box.innerHTML = '';
+        LIST.forEach(t => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.title = t.label;
+          b.className = 'theme-swatch' + (saved === t.id ? ' is-active' : '');
+          b.style.padding = '0.28rem 0.5rem';
+          b.innerHTML = `<span class="theme-dot" style="background:linear-gradient(90deg,${t.bg} 50%,${t.acc} 50%)"></span><span>${t.label}</span>`;
+          b.onclick = () => { localStorage.setItem('boiler_theme', t.id); document.documentElement.dataset.theme = res(t.id); draw(); };
+          box.appendChild(b);
+        });
+      }
+      draw();
+    })();
+  </script>
 </body>
 </html>

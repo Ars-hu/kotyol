@@ -1,0 +1,275 @@
+package ru.kotyol.esp32
+
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+@Immutable
+data class BoilerPalette(
+    val id: String,
+    val label: String,
+    val isLight: Boolean,
+    val bg: Color,
+    val card: Color,
+    val high: Color,
+    val primary: Color,
+    val onPrimary: Color,
+    val emerald: Color,
+    val rose: Color,
+    val amber: Color,
+    val outline: Color,
+    val subOutline: Color,
+    val textPrimary: Color,
+    val textSecondary: Color,
+    val textMuted: Color,
+    val textSubtle: Color,
+    val textDisabled: Color,
+    val gridLine: Color,
+    val axisLine: Color,
+    val badgeBgDim: Color,
+    val offlineText: Color,
+    val onBadge: Color,
+    val tabBarBg: Color,
+    val tabBarBorder: Color,
+    val tabPillBg: Color,
+    val tabActiveFg: Color,
+    val tabInactiveFg: Color,
+    val sliderPillBg: Color,
+    val tgBlue: Color,
+    val backdropColor: Color
+)
+
+data class BoilerThemeOption(
+    val id: String,
+    val label: String,
+    val swatchBg: Color,
+    val swatchCard: Color,
+    val swatchAccent: Color,
+    val swatchDot: Color
+)
+
+val ObsidianPalette = BoilerPalette(
+    id = "obsidian",
+    label = "Обсидиан",
+    isLight = false,
+    bg = Color(0xFF050608),
+    card = Color(0xFF0A0C0F),
+    high = Color(0xFF16191F),
+    primary = Color(0xFFA8C7FA),
+    onPrimary = Color(0xFF0A0C0F),
+    emerald = Color(0xFF6EE798),
+    rose = Color(0xFFF6C8CD),
+    amber = Color(0xFFFCD34D),
+    outline = Color(0x1CFFFFFF),
+    subOutline = Color(0x12FFFFFF),
+    textPrimary = Color(0xFFFFFFFF),
+    textSecondary = Color(0xFFCBD5E1),
+    textMuted = Color(0xFF94A3B8),
+    textSubtle = Color(0xFF64748B),
+    textDisabled = Color(0xFF475569),
+    gridLine = Color(0x0FFFFFFF),
+    axisLine = Color(0x24FFFFFF),
+    badgeBgDim = Color(0x14FFFFFF),
+    offlineText = Color(0xFFFFE4E6),
+    onBadge = Color(0xFF0A0C0F),
+    tabBarBg = Color(0xFF0E1014),
+    tabBarBorder = Color(0x1EFFFFFF),
+    tabPillBg = Color(0xFF2E3342),
+    tabActiveFg = Color(0xFFC2D7FF),
+    tabInactiveFg = Color(0xFF8B909B),
+    sliderPillBg = Color(0xFF0E1116),
+    tgBlue = Color(0xFF7DD3FC),
+    backdropColor = Color.Black
+)
+
+val LightPalette = BoilerPalette(
+    id = "light",
+    label = "Светлая",
+    isLight = true,
+    bg = Color(0xFFF4F6F9),
+    card = Color(0xFFFFFFFF),
+    high = Color(0xFFEDF1F6),
+    primary = Color(0xFF2563EB),
+    onPrimary = Color(0xFFFFFFFF),
+    emerald = Color(0xFF16A34A),
+    rose = Color(0xFFE11D48),
+    amber = Color(0xFFD97706),
+    outline = Color(0x1A0F172A),
+    subOutline = Color(0x120F172A),
+    textPrimary = Color(0xFF0F172A),
+    textSecondary = Color(0xFF334155),
+    textMuted = Color(0xFF64748B),
+    textSubtle = Color(0xFF64748B),
+    textDisabled = Color(0xFFCBD5E1),
+    gridLine = Color(0x120F172A),
+    axisLine = Color(0x2E0F172A),
+    badgeBgDim = Color(0x0F0F172A),
+    offlineText = Color(0xFF9F1239),
+    onBadge = Color(0xFFFFFFFF),
+    tabBarBg = Color(0xFFFFFFFF),
+    tabBarBorder = Color(0x1F0F172A),
+    tabPillBg = Color(0xFFDBEAFE),
+    tabActiveFg = Color(0xFF1D4ED8),
+    tabInactiveFg = Color(0xFF64748B),
+    sliderPillBg = Color(0xFFFFFFFF),
+    tgBlue = Color(0xFF0284C7),
+    backdropColor = Color(0xFF0F172A)
+)
+
+val LattePalette = BoilerPalette(
+    id = "latte",
+    label = "Латте",
+    isLight = true,
+    bg = Color(0xFFF4EFE6),
+    card = Color(0xFFFFFDF9),
+    high = Color(0xFFEAE2D4),
+    primary = Color(0xFFB45309),
+    onPrimary = Color(0xFFFFFFFF),
+    emerald = Color(0xFF15803D),
+    rose = Color(0xFFBE123C),
+    amber = Color(0xFFCA8A04),
+    outline = Color(0x1E1C1917),
+    subOutline = Color(0x141C1917),
+    textPrimary = Color(0xFF1C1917),
+    textSecondary = Color(0xFF44403C),
+    textMuted = Color(0xFF78716C),
+    textSubtle = Color(0xFF78716C),
+    textDisabled = Color(0xFFD6D3D1),
+    gridLine = Color(0x141C1917),
+    axisLine = Color(0x2E1C1917),
+    badgeBgDim = Color(0x101C1917),
+    offlineText = Color(0xFF9F1239),
+    onBadge = Color(0xFFFFFFFF),
+    tabBarBg = Color(0xFFFFFDF9),
+    tabBarBorder = Color(0x1E1C1917),
+    tabPillBg = Color(0xFFF2DCC2),
+    tabActiveFg = Color(0xFF92400E),
+    tabInactiveFg = Color(0xFF78716C),
+    sliderPillBg = Color(0xFFFFFDF9),
+    tgBlue = Color(0xFF0369A1),
+    backdropColor = Color(0xFF1C1917)
+)
+
+val NordPalette = BoilerPalette(
+    id = "nord",
+    label = "Норд",
+    isLight = false,
+    bg = Color(0xFF1E242E),
+    card = Color(0xFF262D3A),
+    high = Color(0xFF2F3847),
+    primary = Color(0xFF88C0D0),
+    onPrimary = Color(0xFF1E242E),
+    emerald = Color(0xFFA3BE8C),
+    rose = Color(0xFFE07A86),
+    amber = Color(0xFFEBCB8B),
+    outline = Color(0x22ECEFF4),
+    subOutline = Color(0x14ECEFF4),
+    textPrimary = Color(0xFFECEFF4),
+    textSecondary = Color(0xFFD0D7E3),
+    textMuted = Color(0xFF9AA7BC),
+    textSubtle = Color(0xFF7B889E),
+    textDisabled = Color(0xFF4C566A),
+    gridLine = Color(0x12ECEFF4),
+    axisLine = Color(0x28ECEFF4),
+    badgeBgDim = Color(0x14ECEFF4),
+    offlineText = Color(0xFFF8D7DA),
+    onBadge = Color(0xFF1E242E),
+    tabBarBg = Color(0xFF222833),
+    tabBarBorder = Color(0x1FECEFF4),
+    tabPillBg = Color(0xFF3B4861),
+    tabActiveFg = Color(0xFF88C0D0),
+    tabInactiveFg = Color(0xFF8E9BB0),
+    sliderPillBg = Color(0xFF262D3A),
+    tgBlue = Color(0xFF81A1C1),
+    backdropColor = Color(0xFF0F131A)
+)
+
+val EspressoPalette = BoilerPalette(
+    id = "espresso",
+    label = "Кофе",
+    isLight = false,
+    bg = Color(0xFF110E0C),
+    card = Color(0xFF1A1512),
+    high = Color(0xFF261F1A),
+    primary = Color(0xFFF4A261),
+    onPrimary = Color(0xFF1A120B),
+    emerald = Color(0xFF81B29A),
+    rose = Color(0xFFF08A72),
+    amber = Color(0xFFE9C46A),
+    outline = Color(0x20F8F1EB),
+    subOutline = Color(0x12F8F1EB),
+    textPrimary = Color(0xFFF8F1EB),
+    textSecondary = Color(0xFFDFD2C7),
+    textMuted = Color(0xFFA39286),
+    textSubtle = Color(0xFF7D6D62),
+    textDisabled = Color(0xFF4A3E36),
+    gridLine = Color(0x10F8F1EB),
+    axisLine = Color(0x26F8F1EB),
+    badgeBgDim = Color(0x14F8F1EB),
+    offlineText = Color(0xFFFFDDD4),
+    onBadge = Color(0xFF1A120B),
+    tabBarBg = Color(0xFF15110F),
+    tabBarBorder = Color(0x1EF8F1EB),
+    tabPillBg = Color(0xFF3C2E24),
+    tabActiveFg = Color(0xFFF4A261),
+    tabInactiveFg = Color(0xFFA39286),
+    sliderPillBg = Color(0xFF1A1512),
+    tgBlue = Color(0xFF8ECAE6),
+    backdropColor = Color.Black
+)
+
+val ForestPalette = BoilerPalette(
+    id = "forest",
+    label = "Хвоя",
+    isLight = false,
+    bg = Color(0xFF070D0B),
+    card = Color(0xFF0E1714),
+    high = Color(0xFF16241F),
+    primary = Color(0xFF6EE7B7),
+    onPrimary = Color(0xFF052E22),
+    emerald = Color(0xFF34D399),
+    rose = Color(0xFFFDA4AF),
+    amber = Color(0xFFFCD34D),
+    outline = Color(0x1EECFDF5),
+    subOutline = Color(0x12ECFDF5),
+    textPrimary = Color(0xFFECFDF5),
+    textSecondary = Color(0xFFC4DDD3),
+    textMuted = Color(0xFF88A89C),
+    textSubtle = Color(0xFF648277),
+    textDisabled = Color(0xFF354C43),
+    gridLine = Color(0x10ECFDF5),
+    axisLine = Color(0x24ECFDF5),
+    badgeBgDim = Color(0x14ECFDF5),
+    offlineText = Color(0xFFFFE4E6),
+    onBadge = Color(0xFF052E22),
+    tabBarBg = Color(0xFF0B1210),
+    tabBarBorder = Color(0x1EECFDF5),
+    tabPillBg = Color(0xFF1F3830),
+    tabActiveFg = Color(0xFF6EE7B7),
+    tabInactiveFg = Color(0xFF7F9A90),
+    sliderPillBg = Color(0xFF0E1714),
+    tgBlue = Color(0xFF7DD3FC),
+    backdropColor = Color.Black
+)
+
+val BoilerThemeOptions = listOf(
+    BoilerThemeOption("system", "Авто", Color(0xFF0A0C0F), Color(0xFFF4F6F9), Color(0xFF2563EB), Color(0xFF6EE798)),
+    BoilerThemeOption("obsidian", "Обсидиан", ObsidianPalette.bg, ObsidianPalette.card, ObsidianPalette.primary, ObsidianPalette.emerald),
+    BoilerThemeOption("light", "Светлая", LightPalette.bg, LightPalette.card, LightPalette.primary, LightPalette.emerald),
+    BoilerThemeOption("latte", "Латте", LattePalette.bg, LattePalette.card, LattePalette.primary, LattePalette.emerald),
+    BoilerThemeOption("nord", "Норд", NordPalette.bg, NordPalette.card, NordPalette.primary, NordPalette.emerald),
+    BoilerThemeOption("espresso", "Кофе", EspressoPalette.bg, EspressoPalette.card, EspressoPalette.primary, EspressoPalette.emerald),
+    BoilerThemeOption("forest", "Хвоя", ForestPalette.bg, ForestPalette.card, ForestPalette.primary, ForestPalette.emerald)
+)
+
+fun resolveBoilerPalette(themeId: String, isSystemDark: Boolean): BoilerPalette = when (themeId) {
+    "system" -> if (isSystemDark) ObsidianPalette else LightPalette
+    "light" -> LightPalette
+    "latte" -> LattePalette
+    "nord" -> NordPalette
+    "espresso" -> EspressoPalette
+    "forest" -> ForestPalette
+    else -> ObsidianPalette
+}
+
+val LocalBoilerPalette = staticCompositionLocalOf { ObsidianPalette }
